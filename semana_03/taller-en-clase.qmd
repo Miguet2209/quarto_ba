@@ -1,0 +1,540 @@
+---
+title: "Unidad 2 - Fundamentos de R y Programación"
+subtitle: "Introducción al Business Analytics · Semana 3 · 06278-ECO"
+author: "PhD. Eduard F. Martínez-González"
+format:
+  html: default
+lang: es
+---
+
+<div id="contact-links" style="text-align:center; font-size:15px; color:#555; margin-top:-0.3em; margin-bottom:1em;">
+<a href="https://twitter.com/emartigo" style="color:#555; text-decoration:none; margin-right:16px;"><img src="pic/twitter.jpg" alt="Twitter" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>\@emartigo</a>
+<a href="https://www.linkedin.com/in/eduard-fernando-mart%C3%ADnez-gonz%C3%A1lez-b99937117/" style="color:#555; text-decoration:none; margin-right:16px;"><img src="pic/linkeding.png" alt="LinkedIn" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>Eduard F. Martínez G.</a>
+<a href="https://github.com/eduard-martinez" style="color:#555; text-decoration:none; margin-right:16px;"><img src="pic/github.png" alt="GitHub" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>eduard-martinez</a>
+<a href="https://eduard-martinez.github.io" style="color:#555; text-decoration:none;"><img src="pic/link.png" alt="Web" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>eduard-martinez.github.io</a>
+<span id="webr-status-anchor"></span>
+</div>
+
+---
+
+# Introducción
+
+Este documento presenta los conceptos fundamentales de R necesarios para completar el taller de la Semana 3. Se cubren operaciones básicas, creación de vectores y manipulación de dataframes.
+
+# Operaciones Aritméticas en R
+
+## Conceptos básicos
+
+R es un lenguaje de programación **orientado a objetos** que permite realizar cálculos matemáticos de manera directa. Los operadores aritméticos disponibles son:
+
+- `+` suma
+- `-` resta  
+- `*` multiplicación
+- `/` división
+- `^` potenciación
+
+## Asignación de objetos
+
+Para guardar el resultado de una operación, utilizamos el operador de asignación `<-` o `=`:
+
+```{webr-r}
+# Ejemplo: Asignar el resultado de una suma
+x <- 5 + 3
+x
+```
+
+También podemos usar `=` aunque `<-` es más común en R:
+
+```{webr-r}
+y = 10*2
+y
+```
+
+## Ejemplos de operaciones
+
+```{webr-r}
+# Diferentes operaciones aritméticas
+suma <- 15 + 12
+resta <- 100 - 45
+multiplicacion <- 6*9
+division <- 144/12
+potencia <- 2^5
+
+# Mostrar resultados
+suma
+resta
+multiplicacion
+division
+potencia
+```
+
+# Vectores en R
+
+## ¿Qué es un vector?
+
+Los vectores son estructuras de datos **homogéneas** de **una dimensión**. Esto significa que:
+
+- Todos los elementos deben ser del mismo tipo (numérico, caracter o lógico)
+- Solo tienen una dimensión (fila o columna)
+- Se crean usando la función `c()` (concatenar)
+
+## Vectores de caracteres
+
+Las cadenas de texto se escriben entre comillas `" "` o `' '`:
+
+```{webr-r}
+# Ejemplo de verificación de tipo
+is.character("Hola")
+is.character(123)
+```
+
+Para crear un vector de caracteres usamos `c()`:
+
+```{webr-r}
+# Ejemplo: Vector con nombres de frutas
+frutas <- c("manzana", "pera", "naranja", "uva")
+frutas
+
+# Verificar el tipo
+class(frutas)
+```
+
+## Vectores numéricos
+
+Los vectores numéricos contienen solo números:
+
+```{webr-r}
+# Ejemplo: Vector con edades
+edades <- c(25, 30, 22, 35, 28)
+edades
+
+# Verificar el tipo
+class(edades)
+is.numeric(edades)
+```
+
+# Secuencias Numéricas
+
+R ofrece varias formas eficientes de generar secuencias de números.
+
+## Operador `:` 
+
+La forma más simple para crear secuencias consecutivas:
+
+```{webr-r}
+# Secuencia del 1 al 10
+secuencia_simple <- 5:15
+secuencia_simple
+```
+
+## Función `seq()`
+
+Permite mayor control sobre la secuencia con el parámetro `by`:
+
+```{webr-r}
+# Secuencia de 0 a 20 de 2 en 2
+secuencia_pares <- seq(0, 20, by = 2)
+secuencia_pares
+
+# Secuencia de 1 a 2 con incrementos de 0.1
+secuencia_decimal <- seq(1, 2, by = 0.1)
+secuencia_decimal
+```
+
+## Función `rep()`
+
+Para repetir valores:
+
+```{webr-r}
+# Crear un vector base
+numeros <- c(1, 2, 3)
+
+# Repetir el vector completo 3 veces
+rep(numeros, times = 3)
+
+# Repetir cada elemento 3 veces
+rep(numeros, each = 3)
+```
+
+## Operaciones con vectores numéricos
+
+Los vectores numéricos permiten operaciones matemáticas:
+
+```{webr-r}
+# Crear un vector
+valores <- c(10, 20, 30, 40, 50)
+
+# Operaciones
+sum(valores)      # Suma total
+mean(valores)     # Promedio
+min(valores)      # Valor mínimo
+max(valores)      # Valor máximo
+length(valores)   # Cantidad de elementos
+```
+
+# Dataframes
+
+## ¿Qué es un dataframe?
+
+Los dataframes son estructuras de datos **heterogéneas** con **dos dimensiones** (filas y columnas). Son la estructura más importante para análisis de datos en R.
+
+### Características principales:
+
+- Pueden almacenar diferentes tipos de datos en cada columna
+- Todas las columnas deben tener la misma longitud
+- Son similares a las hojas de cálculo de Excel
+- Se crean usando la función `data.frame()`
+
+## Creación de dataframes
+
+```{webr-r}
+# Crear vectores individuales
+nombres <- c("Ana", "Luis", "María", "Pedro")
+edades <- c(25, 32, 28, 35)
+ciudad <- c("Bogotá", "Cali", "Medellín", "Cali")
+
+# Combinar en un dataframe
+datos_personas <- data.frame(nombres, edades, ciudad)
+datos_personas
+```
+
+## Funciones útiles para dataframes
+
+```{webr-r}
+# Ver la estructura
+str(datos_personas)
+
+# Ver las dimensiones (filas, columnas)
+dim(datos_personas)
+
+# Ver los nombres de las columnas
+colnames(datos_personas)
+
+# Ver las primeras filas
+head(datos_personas)
+```
+
+## Acceso a columnas
+
+Podemos acceder a las columnas de varias formas:
+
+```{webr-r}
+# Usando el operador $
+datos_personas$nombres
+
+# Usando índices [fila, columna]
+datos_personas[, 1]  # Primera columna
+
+# Por nombre de columna
+datos_personas[, "edades"]
+```
+
+# Modificación de nombres de columnas
+
+## Métodos disponibles
+
+Existen varios métodos para cambiar los nombres de las columnas:
+
+### Usando `colnames()`
+
+```{webr-r}
+# Crear un dataframe de ejemplo
+ejemplo <- data.frame(c(1, 2, 3), 
+                      c("a", "b", "c"))
+
+ejemplo
+
+# Cambiar los nombres
+colnames(ejemplo) <- c("numeros", "letras")
+ejemplo
+```
+
+### Usando `names()`
+
+```{webr-r}
+# Mismo resultado con names()
+names(ejemplo) <- c("valores", "caracteres")
+ejemplo
+```
+
+### Durante la creación
+
+```{webr-r}
+# Asignar nombres desde el inicio
+datos_nuevos <- data.frame(identificador = c(101, 102, 103),
+                           nombre = c("Juan", "Ana", "Carlos"))
+
+datos_nuevos
+```
+
+## Beneficios de nombres descriptivos
+
+Usar nombres claros facilita:
+
+- La lectura del código
+- El acceso a las variables usando `$`
+- La interpretación de los resultados
+
+```{webr-r}
+# Ejemplo de acceso con nombres descriptivos
+datos_nuevos$nombre
+datos_nuevos$identificador
+```
+
+# Actividad en Clase
+
+Ahora es momento de poner en práctica lo aprendido. Complete los siguientes ejercicios:
+
+## Punto 1
+
+Realiza una suma, resta, multiplicación y división cuyo resultado sea **28**
+
+```{webr-r}
+# Suma
+
+
+# Resta
+
+
+# Multiplicación
+
+
+# División
+
+
+```
+
+## Punto 2
+
+Cree un objeto de tipo caracter que contenga las primeras 10 letras del alfabeto. Guardelo como `vector_1`.
+
+```{webr-r}
+# Crear vector_1
+
+
+# Verificar el tipo
+
+
+```
+
+## Punto 3
+
+Cree un vector con los números de 1 al 10 (puede usar funciones o secuencias). Guardelo como `vector_2`.
+
+```{webr-r}
+# Crear vector_2
+
+
+# Verificar el tipo
+
+
+```
+
+## Punto 4
+
+Cree un dataframe con los elementos `vector_1` y `vector_2`. Guardelo como `dataframe_1`.
+
+```{webr-r}
+# Crear dataframe_1
+
+
+# Ver la estructura
+
+
+# Ver las dimensiones
+
+
+```
+
+## Punto 5
+
+Asigne los nombres `col_1` y `col_2` al `dataframe_1`. Guardelo como `dataframe_1`.
+
+```{webr-r}
+# Asignar nombres a las columnas
+
+
+# Verificar los nuevos nombres
+
+
+# Acceder a las columnas por nombre
+
+
+
+```
+
+
+
+
+
+
+```{=html}
+<!-- Panel Environment (CSS en styles.css) -->
+<div id="env-panel" class="collapsed">
+  <div id="env-header" onclick="toggleEnvPanel()">
+    <span id="env-header-left">&#x1F4E6; Environment</span>
+    <span id="env-header-right">
+      <button class="env-btn" id="env-refresh-btn" onclick="event.stopPropagation(); refreshEnv()" title="Actualizar">&#x1F504;</button>
+      <button class="env-btn" id="env-toggle-btn" title="Expandir/Colapsar">&#x25B2;</button>
+    </span>
+  </div>
+  <div id="env-status">Esperando webR...</div>
+  <div id="env-body">
+    <div class="env-empty">Ejecuta un bloque de codigo para ver objetos aqui.</div>
+  </div>
+</div>
+
+<script type="module">
+/* ── Toggle colapsar / expandir ── */
+window.toggleEnvPanel = function() {
+  const panel = document.getElementById('env-panel');
+  const btn   = document.getElementById('env-toggle-btn');
+  panel.classList.toggle('collapsed');
+  btn.innerHTML = panel.classList.contains('collapsed') ? '\u25B2' : '\u25BC';
+};
+
+/* ── Consultar el environment de R ── */
+async function getEnvData() {
+  if (!globalThis.mainWebR) return [];
+  try {
+    const shelter = await new globalThis.mainWebR.Shelter();
+    const result  = await shelter.evalR(`
+      local({
+        objs <- ls(envir = .GlobalEnv)
+        if (length(objs) == 0) return("")
+        info <- vapply(objs, function(nm) {
+          obj <- get(nm, envir = .GlobalEnv)
+          cls <- paste(class(obj), collapse = ", ")
+          len <- length(obj)
+          dm  <- if (!is.null(dim(obj))) paste(dim(obj), collapse = "x") else ""
+          prev <- tryCatch({
+            if (is.data.frame(obj)) {
+              paste(names(obj), collapse = ", ")
+            } else if (is.function(obj)) {
+              a <- names(formals(obj))
+              paste0("function(", paste(a, collapse = ", "), ")")
+            } else if (is.atomic(obj) && len <= 6) {
+              paste(format(obj, digits = 4), collapse = ", ")
+            } else if (is.atomic(obj) && len > 6) {
+              paste(c(format(head(obj, 5), digits = 4), "..."), collapse = ", ")
+            } else if (is.list(obj)) {
+              paste0("List of ", len)
+            } else { "" }
+          }, error = function(e) "")
+          paste(nm, cls, len, dm, prev, sep = "\\t")
+        }, character(1))
+        paste(info, collapse = "\\n")
+      })
+    `);
+    const raw = await result.toString();
+    shelter.purge();
+    if (!raw || raw === '') return [];
+    return raw.split('\n').map(line => {
+      const p = line.split('\t');
+      return { name: p[0], cls: p[1], len: p[2], dim: p[3], preview: p[4] || '' };
+    });
+  } catch (e) {
+    console.warn('Env panel error:', e);
+    return [];
+  }
+}
+
+/* ── Renderizar la lista de objetos ── */
+function renderEnv(items) {
+  const body   = document.getElementById('env-body');
+  const status = document.getElementById('env-status');
+  if (items.length === 0) {
+    body.innerHTML = '<div class="env-empty">No hay objetos en el environment global.</div>';
+    status.textContent = '0 objetos';
+    return;
+  }
+  status.textContent = items.length + ' objeto' + (items.length > 1 ? 's' : '');
+  body.innerHTML = items.map(it => {
+    let meta = '<span class="env-badge">' + escHtml(it.cls) + '</span>';
+    if (it.dim) {
+      meta += it.dim.replace('x', ' obs. \u00D7 ') + ' vars.';
+    } else {
+      meta += 'Length: ' + it.len;
+    }
+    let prev = it.preview ? '<div class="env-item-preview">' + escHtml(it.preview) + '</div>' : '';
+    return '<div class="env-item">' +
+           '  <div class="env-item-name">' + escHtml(it.name) + '</div>' +
+           '  <div class="env-item-meta">' + meta + '</div>' +
+           prev +
+           '</div>';
+  }).join('');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+/* ── Actualizar panel ── */
+async function updateEnvPanel() {
+  const items = await getEnvData();
+  renderEnv(items);
+}
+window.refreshEnv = function() {
+  const btn = document.getElementById('env-refresh-btn');
+  btn.style.animation = 'none';
+  void btn.offsetWidth;
+  updateEnvPanel();
+};
+
+/* ── Mover webR Status despues de los links de contacto ── */
+function moveWebRStatus() {
+  const anchor = document.getElementById('webr-status-anchor');
+  const statusArea = document.getElementById('qwebr-status-message-area');
+  if (anchor && statusArea) {
+    const wrapper = statusArea.closest('.quarto-title-meta');
+    if (wrapper) {
+      wrapper.style.display = 'inline';
+      wrapper.style.fontSize = '13px';
+      wrapper.style.marginLeft = '30px';
+      anchor.parentNode.insertBefore(wrapper, anchor);
+    }
+  }
+}
+
+/* ── Esperar webR y conectar hooks ── */
+async function init() {
+  /* Esperar a que mainWebR exista */
+  while (!globalThis.qwebrInstance) {
+    await new Promise(r => setTimeout(r, 300));
+  }
+  await globalThis.qwebrInstance;
+  document.getElementById('env-status').textContent = 'webR listo. Esperando ejecucion...';
+  moveWebRStatus();
+
+  /* Esperar a que los botones Run esten habilitados (todas las celdas ocultas ejecutadas) */
+  await new Promise(resolve => {
+    const check = setInterval(() => {
+      const btns = document.querySelectorAll('.qwebr-button-run');
+      if (btns.length === 0 || Array.from(btns).some(b => !b.disabled)) {
+        clearInterval(check);
+        resolve();
+      }
+    }, 400);
+  });
+
+  /* Monkey-patch qwebrComputeEngine para detectar ejecucion */
+  const original = globalThis.qwebrComputeEngine;
+  globalThis.qwebrComputeEngine = async function(...args) {
+    const res = await original.apply(this, args);
+    setTimeout(updateEnvPanel, 150);
+    return res;
+  };
+
+  /* Expandir panel y hacer primer scan */
+  const panel = document.getElementById('env-panel');
+  if (panel.classList.contains('collapsed')) {
+    toggleEnvPanel();
+  }
+  await updateEnvPanel();
+}
+
+init();
+</script>
+```
