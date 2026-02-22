@@ -1,0 +1,586 @@
+---
+title: "Unidad 3 - Transformación de Datos con dplyr"
+subtitle: "Introducción al Business Analytics · Semana 4 · 06278-ECO"
+author: "PhD. Eduard F. Martínez-González"
+format:
+  html: default
+lang: es
+---
+
+<div id="contact-links" style="text-align:center; font-size:15px; color:#555; margin-top:-0.3em; margin-bottom:1em;">
+<a href="https://twitter.com/emartigo" style="color:#555; text-decoration:none; margin-right:16px;"><img src="pic/twitter.jpg" alt="Twitter" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>\@emartigo</a>
+<a href="https://www.linkedin.com/in/eduard-fernando-mart%C3%ADnez-gonz%C3%A1lez-b99937117/" style="color:#555; text-decoration:none; margin-right:16px;"><img src="pic/linkeding.png" alt="LinkedIn" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>Eduard F. Martínez G.</a>
+<a href="https://github.com/eduard-martinez" style="color:#555; text-decoration:none; margin-right:16px;"><img src="pic/github.png" alt="GitHub" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>eduard-martinez</a>
+<a href="https://eduard-martinez.github.io" style="color:#555; text-decoration:none;"><img src="pic/link.png" alt="Web" width="16" height="16" style="vertical-align:middle; margin-right:4px;"/>eduard-martinez.github.io</a>
+<span id="webr-status-anchor"></span>
+</div>
+
+---
+
+# Introducción
+
+Este documento presenta las principales funciones de `dplyr` para transformar datos en R. El objetivo no es solo dominar la herramienta, sino desarrollar la intuición sobre **cómo convertir datos crudos en información útil para la toma de decisiones**.
+
+`dplyr` opera bajo una filosofía de **gramática de verbos**: cada función representa una acción clara y la estructura siempre sigue la misma lógica: `verbo(objeto, argumentos)`. Esto hace que el código sea legible incluso para quienes no lo escribieron.
+
+## La base de datos: Netflix Titles 🎬
+
+A lo largo de esta sesión usaremos el dataset **Netflix Titles**, que contiene información de 2,500 películas y series disponibles en Netflix. Fue publicado originalmente en el proyecto **TidyTuesday** y es una base ideal para practicar transformación de datos en un contexto de entretenimiento y negocios.
+
+Las variables del dataset son:
+
+| Variable | Descripción |
+|---|---|
+| `type` | Tipo de contenido: `Movie` o `TV Show` |
+| `title` | Título del contenido |
+| `director` | Director o directora |
+| `country` | País de producción |
+| `date_added` | Fecha en que se agregó a Netflix |
+| `release_year` | Año de lanzamiento original |
+| `rating` | Clasificación de contenido (TV-MA, PG-13, R, etc.) |
+| `duration` | Duración (minutos para películas, temporadas para series) |
+| `listed_in` | Categorías o géneros del contenido |
+
+Cargamos el dataset directamente desde GitHub (no necesitas descargarlo):
+
+```{webr-r}
+# Cargar la librería
+library(dplyr)
+
+# Cargar el dataset de Netflix desde GitHub
+url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2021/2021-04-20/netflix_titles.csv"
+netflix_raw <- read.csv(url)
+
+# Tomar muestra reproducible de 2500 registros
+set.seed(42)
+idx     <- sample(nrow(netflix_raw), 2500)
+netflix <- netflix_raw[idx, c("type","title","director","country",
+                               "date_added","release_year",
+                               "rating","duration","listed_in")]
+
+# Inspección inicial
+cat("Dimensiones:", nrow(netflix), "filas x", ncol(netflix), "columnas\n")
+```
+
+```{webr-r}
+# Ver los nombres de las variables
+colnames(netflix)
+```
+
+```{webr-r}
+# Revisar la estructura del dataframe
+str(netflix)
+```
+
+```{webr-r}
+# Ver las primeras filas
+head(netflix)
+```
+
+<div class="callout-key">
+<div class="callout-title">🔑 Buenas prácticas antes de transformar</div>
+Antes de usar cualquier verbo de `dplyr`, siempre inspecciona el dataset con `str()`, `colnames()` o `head()`. Es fundamental conocer si las variables son numéricas o caracteres, y cuántas observaciones tiene la base.
+</div>
+
+---
+
+# Verbos principales de `dplyr`
+
+## `select()` — Seleccionar columnas
+
+`select()` permite quedarse únicamente con las columnas que necesitas. Es el primer paso habitual cuando un dataset tiene más variables de las necesarias.
+
+**Estructura:** `select(dataframe, col1, col2, ...)`
+
+```{webr-r}
+# Seleccionar solo las columnas más relevantes para el análisis
+netflix_sel <- select(netflix, type, title, country, release_year, rating)
+
+head(netflix_sel)
+```
+
+```{webr-r}
+# También puedes excluir columnas con el signo -
+netflix_sin_dur <- select(netflix, -duration, -date_added, -listed_in)
+colnames(netflix_sin_dur)
+```
+
+<div class="callout-practice">
+<div class="callout-title">💡 Buena práctica</div>
+Trabaja siempre con el menor número de columnas necesarias. Datasets más pequeños son más fáciles de inspeccionar, más rápidos de procesar y reducen el riesgo de errores.
+</div>
+
+---
+
+## `rename()` — Renombrar columnas
+
+`rename()` cambia el nombre de una o más columnas sin alterar el contenido. La sintaxis siempre es `nuevo_nombre = nombre_viejo`.
+
+**Estructura:** `rename(dataframe, nuevo_nombre = nombre_viejo)`
+
+```{webr-r}
+# Renombrar columnas a español
+netflix_es <- rename(netflix_sel,
+                     tipo        = type,
+                     titulo      = title,
+                     pais        = country,
+                     anio_lanz   = release_year,
+                     clasificacion = rating)
+
+colnames(netflix_es)
+```
+
+```{webr-r}
+head(netflix_es)
+```
+
+<div class="callout-warning">
+<div class="callout-title">⚠️ Cuidado</div>
+R es sensible a mayúsculas y minúsculas. `Titulo` y `titulo` son variables distintas. Siempre verifica el nombre exacto con `colnames()` antes de renombrar.
+</div>
+
+---
+
+## `filter()` — Filtrar filas
+
+`filter()` selecciona filas (observaciones) que cumplen con una o más condiciones lógicas. Los operadores más comunes son:
+
+| Operador | Significado |
+|---|---|
+| `==` | igual a |
+| `!=` | diferente de |
+| `>` / `<` | mayor / menor que |
+| `>=` / `<=` | mayor o igual / menor o igual |
+| `&` | Y (ambas condiciones) |
+| `\|` | O (al menos una condición) |
+
+**Estructura:** `filter(dataframe, condicion)`
+
+```{webr-r}
+# Solo películas (Movies)
+solo_peliculas <- filter(netflix_es, tipo == "Movie")
+cat("Películas en la muestra:", nrow(solo_peliculas), "\n")
+head(solo_peliculas)
+```
+
+```{webr-r}
+# Contenido lanzado después del año 2015
+recientes <- filter(netflix_es, anio_lanz > 2015)
+cat("Títulos lanzados después de 2015:", nrow(recientes), "\n")
+```
+
+```{webr-r}
+# Películas recientes (después de 2015) producidas en Estados Unidos
+peliculas_usa <- filter(netflix_es, tipo == "Movie" & anio_lanz > 2015 & pais == "United States")
+cat("Películas recientes de EE.UU.:", nrow(peliculas_usa), "\n")
+head(peliculas_usa)
+```
+
+<div class="callout-warning">
+<div class="callout-title">⚠️ Error común</div>
+No confundas `=` (asignación) con `==` (comparación). Dentro de `filter()`, siempre usa `==` para comparar valores. Escribir `filter(datos, tipo = "Movie")` generará un error.
+</div>
+
+---
+
+## `arrange()` — Ordenar filas
+
+`arrange()` ordena las filas del dataframe según los valores de una o más columnas. Por defecto el orden es ascendente; para descendente se usa `desc()`.
+
+**Estructura:** `arrange(dataframe, columna)` o `arrange(dataframe, desc(columna))`
+
+```{webr-r}
+# Ordenar de la película más antigua a la más reciente
+por_anio <- arrange(netflix_es, anio_lanz)
+head(por_anio, 8)
+```
+
+```{webr-r}
+# Ordenar de la más reciente a la más antigua
+mas_recientes <- arrange(netflix_es, desc(anio_lanz))
+head(mas_recientes, 8)
+```
+
+```{webr-r}
+# Ordenar por tipo y luego por año descendente
+por_tipo_anio <- arrange(netflix_es, tipo, desc(anio_lanz))
+head(por_tipo_anio, 10)
+```
+
+---
+
+## `mutate()` — Crear nuevas variables
+
+`mutate()` añade nuevas columnas al dataframe. Estas pueden ser transformaciones de variables existentes o categorías creadas con condiciones lógicas mediante `if_else()`.
+
+**Estructura:** `mutate(dataframe, nueva_col = operacion)`
+
+```{webr-r}
+# Crear una variable que clasifique el contenido por época
+netflix_es <- mutate(netflix_es,
+                     epoca = if_else(anio_lanz >= 2010, "Reciente", "Clasico"))
+
+head(select(netflix_es, titulo, anio_lanz, epoca), 8)
+```
+
+```{webr-r}
+# Contar cuántos títulos hay en cada época
+table(netflix_es$epoca)
+```
+
+```{webr-r}
+# Crear variable que indique si es contenido para adultos
+netflix_es <- mutate(netflix_es,
+                     para_adultos = if_else(clasificacion %in% c("TV-MA", "R", "NC-17"),
+                                            "Sí", "No"))
+
+table(netflix_es$para_adultos)
+```
+
+<div class="callout-warning">
+<div class="callout-title">⚠️ Cuidado con los paréntesis</div>
+Al anidar funciones como `mutate(if_else(...))`, revisa que todos los paréntesis estén cerrados. Un paréntesis faltante es uno de los errores más frecuentes en R.
+</div>
+
+---
+
+## `summarize()` — Resumir datos
+
+`summarize()` colapsa un dataframe en una sola fila de estadísticas resumen. Es útil para obtener métricas generales del dataset.
+
+**Estructura:** `summarize(dataframe, nombre = funcion(columna))`
+
+```{webr-r}
+# Estadísticas generales del dataset
+resumen_general <- summarize(netflix_es,
+  total_titulos    = n(),
+  anio_promedio    = round(mean(anio_lanz, na.rm = TRUE), 1),
+  anio_mas_antiguo = min(anio_lanz, na.rm = TRUE),
+  anio_mas_nuevo   = max(anio_lanz, na.rm = TRUE)
+)
+
+resumen_general
+```
+
+---
+
+## `group_by()` + `summarize()` — El poder del análisis agrupado
+
+Esta es la combinación más poderosa de `dplyr`. `group_by()` divide el dataframe en grupos según una variable categórica, y `summarize()` calcula métricas para **cada grupo por separado**. El resultado es una tabla de indicadores clave (KPIs) por categoría.
+
+**Estructura:**
+
+```r
+datos_agrupados <- group_by(dataframe, variable_grupo)
+resumen          <- summarize(datos_agrupados, metrica = funcion(columna))
+```
+
+```{webr-r}
+# Agrupar por tipo y calcular métricas
+por_tipo <- group_by(netflix_es, tipo)
+
+resumen_tipo <- summarize(por_tipo,
+  n_titulos     = n(),
+  anio_promedio = round(mean(anio_lanz, na.rm = TRUE), 1),
+  anio_min      = min(anio_lanz, na.rm = TRUE),
+  anio_max      = max(anio_lanz, na.rm = TRUE)
+)
+
+resumen_tipo
+```
+
+```{webr-r}
+# ¿Cuántos títulos hay por época y tipo?
+por_epoca_tipo <- group_by(netflix_es, epoca, tipo)
+
+resumen_epoca <- summarize(por_epoca_tipo,
+  n_titulos = n()
+)
+
+arrange(resumen_epoca, epoca, desc(n_titulos))
+```
+
+```{webr-r}
+# Los 10 países con más títulos en Netflix
+por_pais <- group_by(netflix_es, pais)
+
+resumen_pais <- summarize(por_pais,
+  n_titulos = n(),
+  anio_prom = round(mean(anio_lanz, na.rm = TRUE), 1)
+)
+
+head(arrange(resumen_pais, desc(n_titulos)), 10)
+```
+
+<div class="callout-key">
+<div class="callout-title">🔑 Concepto clave</div>
+La combinación `group_by()` + `summarize()` convierte una base de datos detallada (2,500 filas) en una tabla de KPIs compacta y accionable. Esta es la operación más utilizada en Business Analytics para construir dashboards y reportes gerenciales.
+</div>
+
+<div class="callout-connect">
+<div class="callout-title">🔗 Conexión con el negocio</div>
+Imagina que cada "tipo" es una línea de producto, cada "país" es una región de ventas, y el año de lanzamiento refleja la antigüedad del inventario. Con `group_by()` + `summarize()` puedes responder: ¿qué región concentra más catálogo? ¿qué línea de producto es más reciente?
+</div>
+
+---
+
+# Actividad en Clase
+
+Usa el dataset `netflix_es` que ya tienes cargado en tu Environment para resolver los siguientes puntos.
+
+## Punto 1
+
+Filtra únicamente las **series de televisión** (`tipo == "TV Show"`) y guárdalas en un objeto llamado `series`. ¿Cuántas series hay en la muestra?
+
+```{webr-r}
+# Filtrar series de televisión
+series <-
+
+
+# ¿Cuántas series hay?
+
+
+```
+
+## Punto 2
+
+Del objeto `series`, selecciona únicamente las columnas `titulo`, `pais`, `anio_lanz` y `clasificacion`. Guárdalo como `series_red`.
+
+```{webr-r}
+# Seleccionar columnas
+series_red <-
+
+
+# Ver las primeras filas
+
+
+```
+
+## Punto 3
+
+¿Cuál es la serie más antigua de la muestra? Ordena `series_red` por `anio_lanz` de forma ascendente y muestra las 5 primeras.
+
+```{webr-r}
+# Ordenar por año ascendente y mostrar top 5
+
+
+```
+
+## Punto 4
+
+Sobre el dataframe `series_red`, crea una nueva variable llamada `era` que tome el valor `"Post-2010"` si `anio_lanz >= 2010` y `"Pre-2010"` en caso contrario. Guarda el resultado como `series_era`.
+
+```{webr-r}
+# Crear la variable era
+series_era <- mutate(series_red,
+                     era = )
+
+
+# Verificar
+head(series_era)
+```
+
+## Punto 5
+
+Usando `group_by()` y `summarize()` sobre `series_era`, calcula para cada `era`:
+
+- El número de series (`n_series`)
+- El año de lanzamiento promedio (`anio_promedio`)
+
+Guarda el resultado como `resumen_era`.
+
+```{webr-r}
+# Agrupar por era
+series_agrupado <- group_by(series_era, )
+
+# Calcular métricas
+resumen_era <- summarize(series_agrupado,
+                         n_series      = ,
+                         anio_promedio = )
+
+resumen_era
+```
+
+## Punto 6 (Reto)
+
+Vuelve al dataset completo `netflix_es`. Agrupa por `tipo` y `para_adultos`, y calcula cuántos títulos hay en cada combinación. Ordena el resultado de mayor a menor.
+
+```{webr-r}
+# Agrupar por tipo y para_adultos
+por_tipo_adultos <- group_by(netflix_es, tipo, para_adultos)
+
+resumen_adultos <- summarize(por_tipo_adultos,
+                             n_titulos = n())
+
+arrange(resumen_adultos, desc(n_titulos))
+```
+
+
+
+
+```{=html}
+<!-- Panel Environment (CSS en styles.css) -->
+<div id="env-panel" class="collapsed">
+  <div id="env-header" onclick="toggleEnvPanel()">
+    <span id="env-header-left">&#x1F4E6; Environment</span>
+    <span id="env-header-right">
+      <button class="env-btn" id="env-refresh-btn" onclick="event.stopPropagation(); refreshEnv()" title="Actualizar">&#x1F504;</button>
+      <button class="env-btn" id="env-toggle-btn" title="Expandir/Colapsar">&#x25B2;</button>
+    </span>
+  </div>
+  <div id="env-status">Esperando webR...</div>
+  <div id="env-body">
+    <div class="env-empty">Ejecuta un bloque de codigo para ver objetos aqui.</div>
+  </div>
+</div>
+
+<script type="module">
+/* ── Toggle colapsar / expandir ── */
+window.toggleEnvPanel = function() {
+  const panel = document.getElementById('env-panel');
+  const btn   = document.getElementById('env-toggle-btn');
+  panel.classList.toggle('collapsed');
+  btn.innerHTML = panel.classList.contains('collapsed') ? '\u25B2' : '\u25BC';
+};
+
+/* ── Consultar el environment de R ── */
+async function getEnvData() {
+  if (!globalThis.mainWebR) return [];
+  try {
+    const shelter = await new globalThis.mainWebR.Shelter();
+    const result  = await shelter.evalR(`
+      local({
+        objs <- ls(envir = .GlobalEnv)
+        if (length(objs) == 0) return("")
+        info <- vapply(objs, function(nm) {
+          obj <- get(nm, envir = .GlobalEnv)
+          cls <- paste(class(obj), collapse = ", ")
+          len <- length(obj)
+          dm  <- if (!is.null(dim(obj))) paste(dim(obj), collapse = "x") else ""
+          prev <- tryCatch({
+            if (is.data.frame(obj)) {
+              paste(names(obj), collapse = ", ")
+            } else if (is.function(obj)) {
+              a <- names(formals(obj))
+              paste0("function(", paste(a, collapse = ", "), ")")
+            } else if (is.atomic(obj) && len <= 6) {
+              paste(format(obj, digits = 4), collapse = ", ")
+            } else if (is.atomic(obj) && len > 6) {
+              paste(c(format(head(obj, 5), digits = 4), "..."), collapse = ", ")
+            } else if (is.list(obj)) {
+              paste0("List of ", len)
+            } else { "" }
+          }, error = function(e) "")
+          paste(nm, cls, len, dm, prev, sep = "\\t")
+        }, character(1))
+        paste(info, collapse = "\\n")
+      })
+    `);
+    const raw = await result.toString();
+    shelter.purge();
+    if (!raw || raw === '') return [];
+    return raw.split('\n').map(line => {
+      const p = line.split('\t');
+      return { name: p[0], cls: p[1], len: p[2], dim: p[3], preview: p[4] || '' };
+    });
+  } catch (e) {
+    console.warn('Env panel error:', e);
+    return [];
+  }
+}
+
+/* ── Renderizar la lista de objetos ── */
+function renderEnv(items) {
+  const body   = document.getElementById('env-body');
+  const status = document.getElementById('env-status');
+  if (items.length === 0) {
+    body.innerHTML = '<div class="env-empty">No hay objetos en el environment global.</div>';
+    status.textContent = '0 objetos';
+    return;
+  }
+  status.textContent = items.length + ' objeto' + (items.length > 1 ? 's' : '');
+  body.innerHTML = items.map(it => {
+    let meta = '<span class="env-badge">' + escHtml(it.cls) + '</span>';
+    if (it.dim) {
+      meta += it.dim.replace('x', ' obs. \u00D7 ') + ' vars.';
+    } else {
+      meta += 'Length: ' + it.len;
+    }
+    let prev = it.preview ? '<div class="env-item-preview">' + escHtml(it.preview) + '</div>' : '';
+    return '<div class="env-item">' +
+           '  <div class="env-item-name">' + escHtml(it.name) + '</div>' +
+           '  <div class="env-item-meta">' + meta + '</div>' +
+           prev +
+           '</div>';
+  }).join('');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+/* ── Actualizar panel ── */
+async function updateEnvPanel() {
+  const items = await getEnvData();
+  renderEnv(items);
+}
+window.refreshEnv = function() {
+  const btn = document.getElementById('env-refresh-btn');
+  btn.style.animation = 'none';
+  void btn.offsetWidth;
+  updateEnvPanel();
+};
+
+/* ── Mover webR Status despues de los links de contacto ── */
+function moveWebRStatus() {
+  const anchor = document.getElementById('webr-status-anchor');
+  const statusArea = document.getElementById('qwebr-status-message-area');
+  if (anchor && statusArea) {
+    const wrapper = statusArea.closest('.quarto-title-meta');
+    if (wrapper) {
+      wrapper.style.display = 'inline';
+      wrapper.style.fontSize = '13px';
+      wrapper.style.marginLeft = '30px';
+      anchor.parentNode.insertBefore(wrapper, anchor);
+    }
+  }
+}
+
+/* ── Esperar webR y conectar hooks ── */
+async function init() {
+  while (!globalThis.qwebrInstance) {
+    await new Promise(r => setTimeout(r, 300));
+  }
+  await globalThis.qwebrInstance;
+  document.getElementById('env-status').textContent = 'webR listo. Esperando ejecucion...';
+  moveWebRStatus();
+
+  await new Promise(resolve => {
+    const check = setInterval(() => {
+      const btns = document.querySelectorAll('.qwebr-button-run');
+      if (btns.length === 0 || Array.from(btns).some(b => !b.disabled)) {
+        clearInterval(check);
+        resolve();
+      }
+    }, 400);
+  });
+
+  const original = globalThis.qwebrComputeEngine;
+  globalThis.qwebrComputeEngine = async function(...args) {
+    const res = await original.apply(this, args);
+    setTimeout(updateEnvPanel, 150);
+    return res;
+  };
+
+  const panel = document.getElementById('env-panel');
+  if (panel.classList.contains('collapsed')) {
+    toggleEnvPanel();
+  }
+  await updateEnvPanel();
+}
+
+init();
+</script>
+```
